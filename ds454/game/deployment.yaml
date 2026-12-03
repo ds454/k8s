@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: game
+spec:
+  serviceName: game-service
+  replicas: 1
+  selector:
+    matchLabels:
+      app: game
+  template:
+    metadata:
+      labels:
+        app: game
+    spec:
+      containers:
+      - name: game-service
+        image: ghcr.io/ds454/game-api:latest
+        imagePullPolicy: Always
+        envFrom:
+        - configMapRef:
+            name: game-config
+        - configMapRef:
+            name: common-config
+        ports:
+        - containerPort: 50051
+      - name: postgresql
+        image: postgres:18.6
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: game-config
