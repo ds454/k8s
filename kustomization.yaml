@@ -8,10 +8,10 @@ resources:
 - ds454/envoy/deployment.yaml
 - ds454/envoy/service.yaml
 
-- ds454/auth/redis/config.yaml
-- ds454/auth/redis/deployment.yaml
-- ds454/auth/redis/service.yaml
-- ds454/auth/redis/service-headless.yaml
+- ds454/auth/config.yaml
+- ds454/auth/deployment.yaml
+- ds454/auth/service.yaml
+- ds454/auth/service-headless.yaml
 
 - ds454/user/config.yaml
 - ds454/user/deployment.yaml
@@ -31,3 +31,7 @@ resources:
 - ds454/steam/config.yaml
 - ds454/steam/deployment.yaml
 - ds454/steam/service.yaml
+
+- ds454/auth/redis/config.yaml
+- ds454/auth/redis/deployment.yaml
+- ds454/auth/redis/service.yaml
