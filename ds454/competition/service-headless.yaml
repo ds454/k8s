@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: competition-service-headless
+spec:
+  selector:
+    app: competition
+  clusterIP: None
+  ports:
+  - protocol: TCP
+    port: 50051
+    targetPort: 50051
+  type: ClusterIP
