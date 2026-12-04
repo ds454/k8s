@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: user-service
-        image: ghcr.io/ds454/user-api:latest
+        image: ghcr.io/ds454/user-api
         imagePullPolicy: Always
         envFrom:
         - configMapRef:
@@ -25,7 +25,7 @@ spec:
         ports:
         - containerPort: 50051
       - name: postgresql
-        image: postgres:18.6
+        image: postgres
         imagePullPolicy: IfNotPresent
         envFrom:
         - configMapRef:

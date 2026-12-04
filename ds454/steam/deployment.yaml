@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: steam
-        image: ghcr.io/ds454/steam-service:latest
+        image: ghcr.io/ds454/steam-service
         imagePullPolicy: Always
         env:
         - name: STEAM_WEBAPI_TOKEN

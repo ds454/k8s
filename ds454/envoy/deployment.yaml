@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: envoy
-        image: ghcr.io/ds454/entry:latest
+        image: ghcr.io/ds454/entry
         imagePullPolicy: Always
         envFrom:
         - configMapRef:
@@ -23,7 +23,7 @@ spec:
         ports:
         - containerPort: 80
       - name: extauthz
-        image: ghcr.io/ds454/auth:latest
+        image: ghcr.io/ds454/auth
         imagePullPolicy: Always
         envFrom:
         - configMapRef:

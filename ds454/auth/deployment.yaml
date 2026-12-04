@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: auth
-        image: ghcr.io/ds454/auth:latest
+        image: ghcr.io/ds454/auth
         imagePullPolicy: Always
         envFrom:
         - configMapRef:

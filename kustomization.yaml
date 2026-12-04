@@ -35,3 +35,23 @@ resources:
 - ds454/auth/redis/config.yaml
 - ds454/auth/redis/deployment.yaml
 - ds454/auth/redis/service.yaml
+
+images:
+- name: ghcr.io/ds454/entry
+  newTag: latest
+- name: ghcr.io/ds454/auth
+  newTag: latest
+- name: ghcr.io/ds454/user-api
+  newTag: latest
+- name: ghcr.io/ds454/game-api
+  newTag: latest
+- name: ghcr.io/ds454/competition
+  newTag: latest
+- name: ghcr.io/ds454/steam-service
+  newTag: latest
+- name: bitnami/redis
+  digest: sha256:4a21b8e5da36576f6248c919b54cca4ed4eb562f0c41de39eaacc4990ab968b4
+- name: mongo
+  newTag: 8.0.4
+- name: postgres
+  newTag: "18.6"
