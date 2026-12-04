@@ -22,3 +22,11 @@ spec:
             name: envoy-config
         ports:
         - containerPort: 80
+      - name: extauthz
+        image: ghcr.io/ds454/auth:latest
+        imagePullPolicy: Always
+        envFrom:
+        - configMapRef:
+            name: auth-config
+        - configMapRef:
+            name: common-config
