@@ -5,7 +5,7 @@ metadata:
 data:
   UUID_METADATA_KEY: x-uuid
   STEAMID_METADATA_KEY: x-steamid
-  
+
   AUTH_SERVICE_HOST: auth-service
   AUTH_SERVICE_PORT: "50051"  
 
@@ -17,6 +17,6 @@ data:
   
   GAME_SERVICE_HOST: game-service
   GAME_SERVICE_PORT: "50051"
-
+  
   COMPETITION_SERVICE_HOST: competition-service
   COMPETITION_SERVICE_PORT: "50051"
