@@ -8,7 +8,7 @@ data:
 
   AUTH_SERVICE_HOST: auth-service
   AUTH_SERVICE_PORT: "50051"  
-
+  
   STEAM_SERVICE_HOST: steam-service
   STEAM_SERVICE_PORT: "50051"
   
@@ -17,6 +17,6 @@ data:
   
   GAME_SERVICE_HOST: game-service
   GAME_SERVICE_PORT: "50051"
-  
+
   COMPETITION_SERVICE_HOST: competition-service
   COMPETITION_SERVICE_PORT: "50051"
