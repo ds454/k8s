@@ -20,7 +20,7 @@ spec:
             imagePullPolicy: IfNotPresent
             envFrom:
             - configMapRef:
-                name: competition-mongo-config
+                name: competition-config
             command:
             - bash
             - -c
