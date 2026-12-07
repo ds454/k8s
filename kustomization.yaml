@@ -40,6 +40,11 @@ resources:
 - ds454/auth/redis/deployment.yaml
 - ds454/auth/redis/service.yaml
 
+configMapGenerator:
+- name: competition-mongo-rs-init-script
+  files:
+  - ds454/competition/mongo/rs-init.js
+
 images:
 - name: ghcr.io/ds454/entry
   newTag: latest
