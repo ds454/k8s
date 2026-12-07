@@ -24,9 +24,3 @@ spec:
             name: common-config
         ports:
         - containerPort: 50051
-      - name: mongo
-        image: mongo
-        imagePullPolicy: IfNotPresent
-        envFrom:
-        - configMapRef:
-            name: competition-config

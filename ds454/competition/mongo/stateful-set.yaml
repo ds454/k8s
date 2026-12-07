@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: competition-mongo
+spec:
+  serviceName: competition-mongo-service
+  replicas: 3
+  selector:
+    matchLabels:
+      app: competition-mongo
+  template:
+    metadata:
+      labels:
+        app: competition-mongo
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: competition-mongo
+      containers:
+      - name: mongo
+        image: mongo
+        imagePullPolicy: IfNotPresent
+        command:
+        - bash
+        - -c
+        - |
+          echo "ds454localdevreplicasetkey" > /tmp/keyfile
+          chmod 400 /tmp/keyfile
+          chown 999:999 /tmp/keyfile
+          exec docker-entrypoint.sh mongod --replSet "$MONGO_REPLICA_SET" --bind_ip_all --keyFile /tmp/keyfile
+        envFrom:
+        - configMapRef:
+            name: competition-mongo-config
+        ports:
+        - containerPort: 27017
+        readinessProbe:
+          exec:
+            command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+          initialDelaySeconds: 5
+          periodSeconds: 10

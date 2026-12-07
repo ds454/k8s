@@ -28,6 +28,11 @@ resources:
 - ds454/competition/service.yaml
 - ds454/competition/service-headless.yaml
 
+- ds454/competition/mongo/config.yaml
+- ds454/competition/mongo/stateful-set.yaml
+- ds454/competition/mongo/service.yaml
+- ds454/competition/mongo/cronjob.yaml
+
 - ds454/steam/config.yaml
 - ds454/steam/deployment.yaml
 - ds454/steam/service.yaml

@@ -1,0 +1,59 @@
+# Initiates the replica set, or adds any members missing from it.
+# Suspended; run manually with:
+#   kubectl create job --from=cronjob/competition-mongo-rs-init competition-mongo-rs-init-$(date +%s)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: competition-mongo-rs-init
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      backoffLimit: 5
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: rs-init
+            image: mongo
+            imagePullPolicy: IfNotPresent
+            envFrom:
+            - configMapRef:
+                name: competition-mongo-config
+            command:
+            - bash
+            - -c
+            - |
+              FIRST_HOST="${MONGO_REPLICA_URIS%%,*}"
+              exec mongosh --quiet "mongodb://$FIRST_HOST/admin?directConnection=true" \
+                -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" \
+                --authenticationDatabase admin --eval '
+                const setName = process.env.MONGO_REPLICA_SET;
+                const hosts = process.env.MONGO_REPLICA_URIS.split(",").map(h => h.trim()).filter(h => h);
+
+                const status = db.adminCommand({ replSetGetStatus: 1 });
+                if (!status.ok) {
+                  if (status.codeName !== "NotYetInitialized") throw new Error(tojson(status));
+                  print(`initiating ${setName} with ${hosts.join(", ")}`);
+                  printjson(rs.initiate({ _id: setName, members: hosts.map((host, i) => ({ _id: i, host })) }));
+                  quit(0);
+                }
+
+                // reconfig must run against the primary
+                const primary = db.hello().primary;
+                if (!primary) throw new Error("no primary elected yet");
+                const admin = connect(`mongodb://${encodeURIComponent(process.env.MONGO_INITDB_ROOT_USERNAME)}:${encodeURIComponent(process.env.MONGO_INITDB_ROOT_PASSWORD)}@${primary}/admin?authSource=admin&directConnection=true`);
+
+                // mongo only allows adding one voting member per reconfig
+                for (const host of hosts) {
+                  const cfg = admin.adminCommand({ replSetGetConfig: 1 }).config;
+                  if (cfg.members.some(m => m.host === host)) continue;
+                  cfg.members.push({ _id: Math.max(...cfg.members.map(m => m._id)) + 1, host });
+                  cfg.version++;
+                  print(`adding ${host}`);
+                  const res = admin.adminCommand({ replSetReconfig: cfg });
+                  if (!res.ok) throw new Error(tojson(res));
+                }
+                print("replica set up to date");
+              '

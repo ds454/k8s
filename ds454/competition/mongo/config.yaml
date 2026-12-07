@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: competition-mongo-config
+data:
+  MONGO_INITDB_ROOT_USERNAME: ds454
+  MONGO_INITDB_ROOT_PASSWORD: ds454
+
+  MONGO_REPLICA_SET: rs0
+  # comma separated, one entry per StatefulSet replica
+  MONGO_REPLICA_URIS: competition-mongo-0.competition-mongo-service:27017,competition-mongo-1.competition-mongo-service:27017,competition-mongo-2.competition-mongo-service:27017

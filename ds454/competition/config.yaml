@@ -15,8 +15,9 @@ data:
   # 1 if a user can accept competitions that have already started
   ACCEPT_INVITATION_CONDITION: "1"
 
-  MONGO_DB: ds454
-  MONGO_PORT: "27017"
-  DBHOST: localhost
-  MONGO_INITDB_ROOT_PASSWORD: ds454
   MONGO_INITDB_ROOT_USERNAME: ds454
+  MONGO_INITDB_ROOT_PASSWORD: ds454
+
+  MONGO_REPLICA_URIS: competition-mongo-0.competition-mongo-service:27017,competition-mongo-1.competition-mongo-service:27017,competition-mongo-2.competition-mongo-service:27017
+  MONGO_REPLICA_SET: rs0
+  MONGO_DB: ds454

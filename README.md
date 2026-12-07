@@ -22,3 +22,29 @@ Because of tight rate limiting from steam, steam service is deployed as a Statef
 
 ## Common Config
 The ConfigMap `common-config` is how services reference each other. Each service reads its own key for it's gRPC port so things stay consistent.
+
+
+# Written by Claude, but not vibecoded.
+## Competition MongoDB Replica Set
+Competition's database runs as a three-member MongoDB replica set (`rs0`), separate from the competition pod. Its manifests live in `ds454/competition/mongo/`:
+
+| File | Resource | Purpose |
+|---|---|---|
+| `config.yaml` | ConfigMap `competition-mongo-config` | Root credentials, replica set name, and `MONGO_REPLICA_URIS` (the member list) |
+| `service.yaml` | Headless Service `competition-mongo-service` | Stable DNS per member, e.g. `competition-mongo-0.competition-mongo-service:27017` |
+| `stateful-set.yaml` | StatefulSet `competition-mongo` | Three `mongod` members started with `--replSet rs0` and a keyfile |
+| `cronjob.yaml` | CronJob `competition-mongo-rs-init` (suspended) | Initiates the replica set or adds missing members |
+
+Competition service connects using `MONGO_REPLICA_URIS`, `MONGO_REPLICA_SET`, `MONGO_DB`, and the root credentials from `competition-config`.
+
+### Initiating the replica set
+The members start uninitiated. Once all three `competition-mongo` pods are Ready, run the job once:
+```
+kubectl create job --from=cronjob/competition-mongo-rs-init competition-mongo-rs-init-$(date +%s)
+```
+The job is idempotent: on a fresh set it runs `rs.initiate` with every host in `MONGO_REPLICA_URIS`; on an existing set it adds any hosts that are missing (one per reconfig, against the primary). After scaling the StatefulSet up, add the new host to `MONGO_REPLICA_URIS` in both ConfigMaps and run the job again.
+
+### Caveats
+- Members have no persistent storage. A single restarted member rejoins and resyncs from the others; if all members restart, the data and replica set config are lost and the job must be run again.
+- The keyfile is hardcoded in the StatefulSet command and the credentials are in ConfigMaps. This is for demo use only.
+- The root credentials and `MONGO_REPLICA_URIS` are duplicated in `competition-config` and `competition-mongo-config`; keep them in sync.
