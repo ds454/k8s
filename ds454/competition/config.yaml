@@ -11,9 +11,7 @@ data:
   COMPETITION_MIN_LEN_SEC: "86400"
   COMPETITION_MAX_LEN_SEC: "31536000"
 
-  # 0 if a user can only accept competitions that have yet to start
-  # 1 if a user can accept competitions that have already started
-  ACCEPT_INVITATION_CONDITION: "1"
+  COMPETITION_REFRESH_PERIOD_S: "30"
 
   MONGO_INITDB_ROOT_USERNAME: ds454
   MONGO_INITDB_ROOT_PASSWORD: ds454
