@@ -1,11 +1,7 @@
+# Same as local-dev env/game-api/game-api.env
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: game-config
 data:
   GRPC_PORT: "50051"
-  POSTGRES_USER: gameapi
-  POSTGRES_PASSWORD: gameapi
-  POSTGRES_DB: gameapi
-  PGPORT: "5432"
-  DBHOST: localhost

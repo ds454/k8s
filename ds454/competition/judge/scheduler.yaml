@@ -20,8 +20,7 @@ spec:
       labels:
         app: competition-scheduler
     spec:
-      initContainers:
-      # A sidecar: starts before the scheduler, which waits for its startup probe
+      containers:
       - name: competition-redis
         image: bitnami/redis
         imagePullPolicy: IfNotPresent
@@ -37,12 +36,6 @@ spec:
             name: competition-redis-config
         ports:
         - containerPort: 6379
-        startupProbe:
-          exec:
-            command: ["sh", "-c", "redis-cli -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
-          periodSeconds: 1
-          failureThreshold: 30
-      containers:
       - name: competition-scheduler
         image: ghcr.io/ds454/competition-judge
         imagePullPolicy: Always

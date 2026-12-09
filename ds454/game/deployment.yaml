@@ -1,10 +1,10 @@
+# Stateless: everything is in postgres, so it can scale horizontally.
 apiVersion: apps/v1
-kind: StatefulSet
+kind: Deployment
 metadata:
   name: game
 spec:
-  serviceName: game-service
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: game
@@ -21,12 +21,8 @@ spec:
         - configMapRef:
             name: game-config
         - configMapRef:
+            name: game-db-config
+        - configMapRef:
             name: common-config
         ports:
         - containerPort: 50051
-      - name: postgresql
-        image: postgres
-        imagePullPolicy: IfNotPresent
-        envFrom:
-        - configMapRef:
-            name: game-config

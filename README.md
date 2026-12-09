@@ -6,16 +6,16 @@ This repository contains a kustomize project that deploys the Locomotive backend
 Even though envoy proxy can safely horizontally scale, it is deployed as a StatefulSet to make debugging pod debugging easier. If we wanted to get really crazy we could embed an instance of auth and auth's redis inside envoy's pod to make session token lookups as fast as possible, but that would require some interesting app labeling and service selecting and would no longer make the envoy pod horizontally scalable.
 
 #### User
-It is unclear if user service is able to safely horizontally scale, so to maximize performance it's a StatefulSet with the server and postresql in a single pod. This way they share a network namespace to minimize db call latency. Its service only exposes the server's gRPC port.
+User service keeps all of its state in postgresql, so it is a Deployment that can horizontally scale. Postgresql is a single-replica StatefulSet with its own service, `user-db-service`. It has no persistent volume, so the database starts empty whenever its pod restarts.
 
 #### Auth
 Auth was designed to horizontally scale safely, so it is set up as a Deployment with its own service for load balancing. Redis, its database, is set up as a StatefulSet with its own service. Redis is not set up to horizontally scale.
 
 #### Game
-It is also unclear if game service can horizontally scale safely, so it is set up the same way as user service, with the same postgresql database.
+Game service is set up the same way as user service: a Deployment that can horizontally scale, and its own single-replica postgresql StatefulSet with no persistent volume, behind `game-db-service`.
 
 #### Competition
-Competition is not able to safely scale horizontally right now, so it's set up similar to user service and game service, except it uses mongodb instead of postgresql. MongoDB scales horizontally much better and easier than postgresql, making future architecture changes much easier.
+Competition is not able to safely scale horizontally right now, so it runs a single replica. It uses mongodb instead of postgresql. MongoDB scales horizontally much better and easier than postgresql, making future architecture changes much easier.
 
 #### Steam
 Because of tight rate limiting from steam, steam service is deployed as a StatefulSet with a single replica. Were those rate limits removed, steam service could safely horizontally scale.
@@ -59,7 +59,7 @@ The judge moves competitions through their states and writes the final results. 
 | `common-config` | `env/common.env` |
 
 #### Scheduler
-A Deployment with one replica and the `Recreate` strategy, since only one scheduler may run at a time. Redis, which holds the job queue, runs in the same pod as a sidecar, and the scheduler waits for its startup probe. Redis keeps the queue in memory only, so redis exiting restarts every container in the pod in place (a `RestartAllContainers` restart rule): the scheduler starts over with an empty queue and rescans mongo to refill it. The scheduler exiting on its own only restarts the scheduler. The scheduler reaches redis on localhost; everything else uses `competition-redis-service`.
+A Deployment with one replica and the `Recreate` strategy, since only one scheduler may run at a time. Redis, which holds the job queue, runs as a second container in the same pod. The scheduler doesn't wait for it: if the scheduler tries to queue a job before redis is up, it crashes and gets restarted. Redis keeps the queue in memory only, so redis exiting restarts every container in the pod in place (a `RestartAllContainers` restart rule): the scheduler starts over with an empty queue and rescans mongo to refill it. The scheduler exiting on its own only restarts the scheduler. The scheduler reaches redis on localhost; everything else uses `competition-redis-service`.
 
 #### Workers
 A Deployment that can scale horizontally. Each worker processes `WORKER_MAX_CONCURRENCY` jobs at once. Every transition only applies to a competition in the state it expects, so a job that runs twice does nothing the second time.

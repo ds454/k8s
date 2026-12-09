@@ -1,0 +1,11 @@
+# Same as local-dev env/user-api/db.env. Shared by user service and its postgres.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-db-config
+data:
+  POSTGRES_USER: userapi
+  POSTGRES_PASSWORD: userapi
+  POSTGRES_DB: userapi
+  PGPORT: "5432"
+  DBHOST: user-db-service

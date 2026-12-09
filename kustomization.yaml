@@ -18,10 +18,18 @@ resources:
 - ds454/user/service.yaml
 - ds454/user/service-headless.yaml
 
+- ds454/user/db/config.yaml
+- ds454/user/db/stateful-set.yaml
+- ds454/user/db/service.yaml
+
 - ds454/game/config.yaml
 - ds454/game/deployment.yaml
 - ds454/game/service.yaml
 - ds454/game/service-headless.yaml
+
+- ds454/game/db/config.yaml
+- ds454/game/db/stateful-set.yaml
+- ds454/game/db/service.yaml
 
 - ds454/competition/config.yaml
 - ds454/competition/deployment.yaml
