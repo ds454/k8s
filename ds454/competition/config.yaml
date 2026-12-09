@@ -13,9 +13,6 @@ data:
 
   COMPETITION_REFRESH_PERIOD_S: "30"
 
-  # Testing only: "true" counts achievements no matter when they were unlocked
-  ALLOW_CHEATING: "true"
-
   MONGO_INITDB_ROOT_USERNAME: ds454
   MONGO_INITDB_ROOT_PASSWORD: ds454
 
