@@ -3,15 +3,15 @@
 # scheduler starts again with an empty queue and rescans mongo to refill it.
 # The scheduler exiting on its own only restarts the scheduler.
 #
-# Only one scheduler may run at a time, so Recreate instead of a rolling update.
+# Only one scheduler may run at a time. A StatefulSet stops the old pod before
+# starting its replacement, so two never overlap.
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: competition-scheduler
 spec:
+  serviceName: competition-redis-service
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: competition-scheduler
@@ -26,7 +26,7 @@ spec:
         imagePullPolicy: IfNotPresent
         restartPolicy: Always
         restartPolicyRules:
-        # Any exit restarts every container in the pod
+        # Since the state is stored in redis, we need to rescan the collection if we loose redis for whatever reason.
         - action: RestartAllContainers
           exitCodes:
             operator: NotIn
