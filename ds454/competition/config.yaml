@@ -1,3 +1,4 @@
+# Same as local-dev env/competition/competition.env
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -12,10 +13,3 @@ data:
   COMPETITION_MAX_LEN_SEC: "31536000"
 
   COMPETITION_REFRESH_PERIOD_S: "30"
-
-  MONGO_INITDB_ROOT_USERNAME: ds454
-  MONGO_INITDB_ROOT_PASSWORD: ds454
-
-  MONGO_REPLICA_URIS: competition-mongo-0.competition-mongo-service:27017,competition-mongo-1.competition-mongo-service:27017,competition-mongo-2.competition-mongo-service:27017
-  MONGO_REPLICA_SET: rs0
-  MONGO_DB: ds454

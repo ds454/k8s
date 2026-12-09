@@ -1,0 +1,11 @@
+# Same as local-dev env/competition/redis.env. The bitnami image reads
+# REDIS_PORT_NUMBER and REDIS_PASSWORD too, so redis and the judge share it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: competition-redis-config
+data:
+  REDIS_PORT_NUMBER: "6379"
+  REDIS_HOSTNAME: competition-redis-service
+  REDIS_DATABASE: "1"
+  REDIS_PASSWORD: ds454

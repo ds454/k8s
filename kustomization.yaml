@@ -28,6 +28,14 @@ resources:
 - ds454/competition/service.yaml
 - ds454/competition/service-headless.yaml
 
+- ds454/competition/judge/config.yaml
+- ds454/competition/judge/scheduler.yaml
+- ds454/competition/judge/worker.yaml
+
+- ds454/competition/redis/config.yaml
+- ds454/competition/redis/service.yaml
+
+- ds454/competition/mongo/config.yaml
 - ds454/competition/mongo/stateful-set.yaml
 - ds454/competition/mongo/service.yaml
 - ds454/competition/mongo/cronjob.yaml
@@ -55,6 +63,8 @@ images:
 - name: ghcr.io/ds454/game-api
   newTag: latest
 - name: ghcr.io/ds454/competition
+  newTag: latest
+- name: ghcr.io/ds454/competition-judge
   newTag: latest
 - name: ghcr.io/ds454/steam-service
   newTag: latest

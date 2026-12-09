@@ -20,6 +20,8 @@ spec:
         - configMapRef:
             name: competition-config
         - configMapRef:
+            name: competition-db-config
+        - configMapRef:
             name: common-config
         ports:
         - containerPort: 50051

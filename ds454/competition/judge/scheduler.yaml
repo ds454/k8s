@@ -1,0 +1,64 @@
+# The scheduler and the queue's redis share a pod. Redis keeps the queue in
+# memory only, so if redis exits, the whole pod restarts in place: the
+# scheduler starts again with an empty queue and rescans mongo to refill it.
+# The scheduler exiting on its own only restarts the scheduler.
+#
+# Only one scheduler may run at a time, so Recreate instead of a rolling update.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: competition-scheduler
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: competition-scheduler
+  template:
+    metadata:
+      labels:
+        app: competition-scheduler
+    spec:
+      initContainers:
+      # A sidecar: starts before the scheduler, which waits for its startup probe
+      - name: competition-redis
+        image: bitnami/redis
+        imagePullPolicy: IfNotPresent
+        restartPolicy: Always
+        restartPolicyRules:
+        # Any exit restarts every container in the pod
+        - action: RestartAllContainers
+          exitCodes:
+            operator: NotIn
+            values: []
+        envFrom:
+        - configMapRef:
+            name: competition-redis-config
+        ports:
+        - containerPort: 6379
+        startupProbe:
+          exec:
+            command: ["sh", "-c", "redis-cli -a \"$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+          periodSeconds: 1
+          failureThreshold: 30
+      containers:
+      - name: competition-scheduler
+        image: ghcr.io/ds454/competition-judge
+        imagePullPolicy: Always
+        restartPolicy: Always
+        envFrom:
+        - configMapRef:
+            name: competition-judge-config
+        - configMapRef:
+            name: competition-redis-config
+        - configMapRef:
+            name: competition-db-config
+        - configMapRef:
+            name: common-config
+        env:
+        - name: ROLE
+          value: SCHEDULER
+        # Same pod, so skip the service
+        - name: REDIS_HOSTNAME
+          value: localhost

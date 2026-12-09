@@ -20,7 +20,7 @@ spec:
             imagePullPolicy: IfNotPresent
             envFrom:
             - configMapRef:
-                name: competition-config
+                name: competition-db-config
             command:
             - bash
             - -c
