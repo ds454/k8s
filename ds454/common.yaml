@@ -7,7 +7,7 @@ data:
   STEAMID_METADATA_KEY: x-steamid
 
   AUTH_SERVICE_HOST: auth-service
-  AUTH_SERVICE_PORT: "50051"  
+  AUTH_SERVICE_PORT: "50051"
   
   STEAM_SERVICE_HOST: steam-service
   STEAM_SERVICE_PORT: "50051"
