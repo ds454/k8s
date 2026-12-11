@@ -1,0 +1,39 @@
+# Initiates the replica set, or adds any members missing from it.
+# Suspended; run manually with:
+#   kubectl create job --from=cronjob/competition-mongo-rs-init competition-mongo-rs-init-$(date +%s)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: competition-mongo-rs-init
+spec:
+  suspend: true
+  schedule: "0 0 1 1 *"
+  jobTemplate:
+    spec:
+      backoffLimit: 5
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: rs-init
+            image: mongo
+            imagePullPolicy: IfNotPresent
+            envFrom:
+            - configMapRef:
+                name: competition-db-config
+            command:
+            - bash
+            - -c
+            - |
+              FIRST_HOST="${MONGO_REPLICA_URIS%%,*}"
+              exec mongosh --quiet "mongodb://$FIRST_HOST/admin?directConnection=true" \
+                -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" \
+                --authenticationDatabase admin --file /scripts/rs-init.js
+            volumeMounts:
+            - name: rs-init-script
+              mountPath: /scripts
+              readOnly: true
+          volumes:
+          - name: rs-init-script
+            configMap:
+              name: competition-mongo-rs-init-script

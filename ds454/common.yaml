@@ -20,3 +20,6 @@ data:
 
   COMPETITION_SERVICE_HOST: competition-service
   COMPETITION_SERVICE_PORT: "50051"
+
+  # Testing only: "true" counts achievements no matter when they were unlocked
+  ALLOW_CHEATING: "true"

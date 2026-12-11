@@ -1,0 +1,57 @@
+# The scheduler and the queue's redis share a pod. Redis keeps the queue in
+# memory only, so if redis exits, the whole pod restarts in place: the
+# scheduler starts again with an empty queue and rescans mongo to refill it.
+# The scheduler exiting on its own only restarts the scheduler.
+#
+# Only one scheduler may run at a time. A StatefulSet stops the old pod before
+# starting its replacement, so two never overlap.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: competition-scheduler
+spec:
+  serviceName: competition-redis-service
+  replicas: 1
+  selector:
+    matchLabels:
+      app: competition-scheduler
+  template:
+    metadata:
+      labels:
+        app: competition-scheduler
+    spec:
+      containers:
+      - name: competition-redis
+        image: bitnami/redis
+        imagePullPolicy: IfNotPresent
+        restartPolicy: Always
+        restartPolicyRules:
+        # Since the state is stored in redis, we need to rescan the collection if we loose redis for whatever reason.
+        - action: RestartAllContainers
+          exitCodes:
+            operator: NotIn
+            values: []
+        envFrom:
+        - configMapRef:
+            name: competition-redis-config
+        ports:
+        - containerPort: 6379
+      - name: competition-scheduler
+        image: ghcr.io/ds454/competition-judge
+        imagePullPolicy: Always
+        restartPolicy: Always
+        envFrom:
+        - configMapRef:
+            name: competition-judge-config
+        - configMapRef:
+            name: competition-redis-config
+        - configMapRef:
+            name: competition-db-config
+        - configMapRef:
+            name: common-config
+        env:
+        - name: ROLE
+          value: SCHEDULER
+        # Same pod, so skip the service
+        - name: REDIS_HOSTNAME
+          value: localhost

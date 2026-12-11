@@ -1,0 +1,25 @@
+# No persistent storage: the database starts empty whenever the pod restarts.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: game-db
+spec:
+  serviceName: game-db-service
+  replicas: 1
+  selector:
+    matchLabels:
+      app: game-db
+  template:
+    metadata:
+      labels:
+        app: game-db
+    spec:
+      containers:
+      - name: postgresql
+        image: postgres
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: game-db-config
+        ports:
+        - containerPort: 5432

@@ -1,0 +1,11 @@
+# Same as local-dev env/game-api/db.env. Shared by game service and its postgres.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: game-db-config
+data:
+  POSTGRES_USER: gameapi
+  POSTGRES_PASSWORD: gameapi
+  POSTGRES_DB: gameapi
+  PGPORT: "5432"
+  DBHOST: game-db-service

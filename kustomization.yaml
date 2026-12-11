@@ -18,15 +18,35 @@ resources:
 - ds454/user/service.yaml
 - ds454/user/service-headless.yaml
 
+- ds454/user/db/config.yaml
+- ds454/user/db/stateful-set.yaml
+- ds454/user/db/service.yaml
+
 - ds454/game/config.yaml
 - ds454/game/deployment.yaml
 - ds454/game/service.yaml
 - ds454/game/service-headless.yaml
 
+- ds454/game/db/config.yaml
+- ds454/game/db/stateful-set.yaml
+- ds454/game/db/service.yaml
+
 - ds454/competition/config.yaml
 - ds454/competition/deployment.yaml
 - ds454/competition/service.yaml
 - ds454/competition/service-headless.yaml
+
+- ds454/competition/judge/config.yaml
+- ds454/competition/judge/scheduler.yaml
+- ds454/competition/judge/worker.yaml
+
+- ds454/competition/redis/config.yaml
+- ds454/competition/redis/service.yaml
+
+- ds454/competition/mongo/config.yaml
+- ds454/competition/mongo/stateful-set.yaml
+- ds454/competition/mongo/service.yaml
+- ds454/competition/mongo/cronjob.yaml
 
 - ds454/steam/config.yaml
 - ds454/steam/deployment.yaml
@@ -35,6 +55,11 @@ resources:
 - ds454/auth/redis/config.yaml
 - ds454/auth/redis/deployment.yaml
 - ds454/auth/redis/service.yaml
+
+configMapGenerator:
+- name: competition-mongo-rs-init-script
+  files:
+  - ds454/competition/mongo/rs-init.js
 
 images:
 - name: ghcr.io/ds454/entry
@@ -46,6 +71,8 @@ images:
 - name: ghcr.io/ds454/game-api
   newTag: latest
 - name: ghcr.io/ds454/competition
+  newTag: latest
+- name: ghcr.io/ds454/competition-judge
   newTag: latest
 - name: ghcr.io/ds454/steam-service
   newTag: latest
